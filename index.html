@@ -264,8 +264,8 @@ body {
   transform: translateY(calc(100% - var(--level, 20vh)));
   transition: transform 5s cubic-bezier(.3, 0, .2, 1);
 }
-/* Waits while the reader gets through the lathering, up to "I drained the tub". */
-.drained .water { transition: transform 9s cubic-bezier(.45, 0, .6, 1) 3.5s; }
+/* Starts sinking the moment the choice is clicked. */
+.drained .water { transition: transform 9s cubic-bezier(.3, .3, .6, 1); }
 .water::before {
   content: "";
   position: absolute;
