@@ -42,8 +42,9 @@ const STORY = {
 
 <style>
 @font-face {
-  font-family: "Goudy Bookletter";
-  src: url("fonts/goudy-bookletter-1911.woff2") format("woff2");
+  font-family: "EB Garamond";
+  src: url("fonts/eb-garamond.woff2") format("woff2");
+  font-weight: 400 800;
   font-display: swap;
 }
 :root {
@@ -67,7 +68,7 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--bone);
-  font: 1.5rem/1.6 "Goudy Bookletter", Georgia, serif;
+  font: 1.65rem/1.55 "EB Garamond", Garamond, Georgia, serif;
 }
 
 /* The bath: it rises a little with every choice the reader makes. */
@@ -79,7 +80,7 @@ body {
   overflow: hidden;
   background: linear-gradient(var(--water), var(--night) 85%);
   border-top: 1px solid #4a625c;
-  transform: translateY(calc(100% - var(--level, 24vh)));
+  transform: translateY(calc(100% - var(--level, 20vh)));
   transition: transform 5s cubic-bezier(.3, 0, .2, 1);
 }
 .water::before {
@@ -117,7 +118,7 @@ main { flex: 1; }
 section { outline: none; }
 section + section { margin-top: 3.5rem; }
 p { margin: 0 0 1.4em; overflow-wrap: break-word; text-wrap: pretty; }
-.choices { margin: 2.25rem 0 0; font-size: 1.85rem; line-height: 2; }
+.choices { margin: 2.25rem 0 0; font-size: 2rem; line-height: 2; }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
@@ -173,7 +174,7 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
     for (const key of Object.keys(root.dataset)) delete root.dataset[key];
     Object.assign(root.dataset, memory);
     root.classList.toggle("stirred", path.length > 0);
-    root.style.setProperty("--level", Math.min(24 + path.length * 10, 80) + "vh");
+    root.style.setProperty("--level", Math.min(20 + path.length * 14, 80) + "vh");
   }
 
   function showScene(name) {
