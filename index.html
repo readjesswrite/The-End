@@ -46,15 +46,7 @@ const STORY = {
     ],
     choices: "[flick water] or [heed]",
     remember: "dennis",
-    next: { "flick water": "flick", "heed": "heed" }
-  },
-
-  flick: {
-    text: [
-      "I flicked successively large droplets of water at him until he left.",
-      "Sin. He was probably alarmed by the e-candles leaned against the wall, flickering convincingly. Confusing his instincts.",
-      "That's it. No more laser pointers if there's nothing to catch; no more fake fire if nothing is burned. It's the least I can do."
-    ]
+    next: { "flick water": "soak", "heed": "heed" }
   },
 
   heed: {
@@ -63,7 +55,37 @@ const STORY = {
     ],
     choices: "[let him out] OR [keep him in]",
     remember: "door",
-    next: { "let him out": "", "keep him in": "" }
+    next: { "let him out": "letOut", "keep him in": "" }
+  },
+
+  letOut: {
+    text: [
+      "I open the door and he squeezes through. He darts down the laneway and around the corner. I hope he"
+    ],
+    choices: "[has fun] Or [stays safe]",
+    remember: "hope",
+    next: { "has fun": "backToTub", "stays safe": "backToTub" }
+  },
+
+  backToTub: {
+    text: [],
+    choices: "[get back in the tub]",
+    next: { "get back in the tub": "soak" }
+  },
+
+  // The main branch again. Readers who flicked water arrive here directly,
+  // so they see those three paragraphs first; everyone sees the rest.
+  soak: {
+    text: [
+      { when: { dennis: "flick water" }, text: "I flicked successively large droplets of water at him until he left." },
+      { when: { dennis: "flick water" }, text: "Sin. He was probably alarmed by the e-candles leaned against the wall, flickering convincingly. Confusing his instincts." },
+      { when: { dennis: "flick water" }, text: "That's it. No more laser pointers if there's nothing to catch; no more fake fire if nothing is burned. It's the least I can do." },
+      "I topped off the bath with what was left of my hot water. It felt amazing. Why didn't I take a bath every night?",
+      "When I was done soaking, I debate whether I should wash with soap, in case I needed to use this bathwater for drinking."
+    ],
+    choices: "[get out] [wash with soap]",
+    remember: "soap",
+    next: { "get out": "", "wash with soap": "" }
   }
 
 };
@@ -149,6 +171,7 @@ section { outline: none; }
 section + section { margin-top: 3.5rem; }
 p { margin: 0 0 1.4em; overflow-wrap: break-word; text-wrap: pretty; }
 .choices { margin: 2.25rem 0 0; font-size: 2rem; line-height: 2; }
+.choices:first-child { margin-top: 0; }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
@@ -224,7 +247,11 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
       const line = document.createElement("p");
       line.className = "choices";
       scene.choices.split(/\[(.+?)\]/).forEach((piece, i) => {
-        if (i % 2 === 0) { line.append(piece); return; }
+        if (i % 2 === 0) {
+          // Choices with no word between them each get their own line.
+          line.append(piece === " " ? document.createElement("br") : piece);
+          return;
+        }
         const button = document.createElement("button");
         button.type = "button";
         button.className = "choice";
