@@ -218,6 +218,12 @@ const EFFECTS = {
   "clean": { "Hygiene": 5, "Morale": 5, "Dignity": 10, "Denial": 5 },
   "ready": { "Morale": 5, "Dignity": 5, "Denial": -5, "Unfinished business": -15 }
 };
+
+/* The recording is free to use on two conditions: this credit stays, and the
+   page is not used to make money. The recording must also stay unaltered. */
+const MUSIC_CREDIT = 'Music: Liszt, “Nuages gris”, performed by Peter Bradley-Fulgoni, from ' +
+  '<a href="https://imslp.org/wiki/Nuages_Gris,_S.199_(Liszt,_Franz)">PianOLYPHONY</a>, ' +
+  '<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>';
 /* ====================== END OF THE STORY ============================== */
 </script>
 
@@ -339,6 +345,23 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
 .restart { min-height: 3rem; margin-left: -.5rem; padding: 0 .5rem; font-size: 1.15rem; color: #c3c8bf; }
 @media (hover: hover) { .restart:hover { color: var(--bone); text-decoration: underline; text-underline-offset: .25em; } }
 
+.sound {
+  position: fixed;
+  right: .75rem;
+  bottom: .75rem;
+  width: 3rem;
+  height: 3rem;
+  padding: .75rem;
+  border-radius: 50%;
+  color: var(--bone);
+  background: #0b1211b3;
+}
+.sound svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.sound[aria-pressed="true"] .off, .sound[aria-pressed="false"] .on { display: none; }
+
+.credit { display: block; margin: 2.5rem 0 0; padding-right: 3rem; font-size: 1.05rem; line-height: 1.45; color: #c3c8bf; }
+.credit a { color: inherit; text-underline-offset: .2em; }
+
 .arriving { animation: arrive 1.8s ease-out both; }
 @keyframes arrive { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -353,6 +376,14 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
 <header><h1>The End</h1></header>
 <main id="story"></main>
 <footer><button class="restart" id="restart" type="button">Start over</button></footer>
+<button class="sound" id="sound" type="button" aria-label="Sound" aria-pressed="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
+    <path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>
+    <path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/>
+  </svg>
+</button>
+<audio id="music" src="sound/liszt-nuages-gris.mp3" preload="none" loop></audio>
 
 <script>
 (() => {
@@ -371,6 +402,42 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
       return Array.isArray(saved) ? saved : [];
     } catch { return []; }
   };
+
+  /* ---- Music ---- */
+  const SOUND_KEY = "the-end:sound";
+  const music = document.getElementById("music");
+  const soundButton = document.getElementById("sound");
+  const showSound = on => soundButton.setAttribute("aria-pressed", String(on));
+  let playing = false;
+  let fade;
+
+  // Browsers only allow sound after a click, so this is always called from one.
+  function setSound(on) {
+    playing = on;
+    showSound(on);
+    clearInterval(fade);
+    if (!on) { music.pause(); return; }
+    music.volume = 0;
+    music.play().then(() => {
+      fade = setInterval(() => {
+        music.volume = Math.min(music.volume + .025, 1);
+        if (music.volume >= 1) clearInterval(fade);
+      }, 100);
+    }).catch(() => { if (music.paused) { playing = false; showSound(false); } });
+  }
+  const soundWanted = () => { try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch { return true; } };
+
+  soundButton.addEventListener("click", () => {
+    setSound(!playing);
+    try { localStorage.setItem(SOUND_KEY, playing ? "on" : "off"); } catch {}
+  });
+  storyEl.addEventListener("click", event => {
+    if (!playing && soundWanted() && event.target.closest(".choice")) setSound(true);
+  });
+  // Quiet when the reader switches to another tab or locks their phone.
+  document.addEventListener("visibilitychange", () => {
+    if (playing) document.hidden ? music.pause() : music.play().catch(() => {});
+  });
 
   function setMood() {
     for (const key of Object.keys(root.dataset)) delete root.dataset[key];
@@ -412,7 +479,12 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
       section.append(p);
     }
 
-    if (scene.totals) section.append(totals());
+    if (scene.totals) {
+      const credit = document.createElement("small");
+      credit.className = "credit";
+      credit.innerHTML = MUSIC_CREDIT;
+      section.append(totals(), credit);
+    }
 
     if (scene.choices) {
       const line = document.createElement("p");
