@@ -23,6 +23,8 @@
    and only readers who chose Milk will see it.
 
    "ending" shows its choice large, on its own, to close the story.
+   "count" is the name this choice goes by on your private results page.
+
    "drain" names the choice that empties the bathwater from the screen.
    "totals" shows the percentages, worked out from the two lists below.
 
@@ -34,6 +36,7 @@ const FIRST_SCENE = "bath";
 const STORY = {
 
   bath: {
+    count: "1 Bath",
     text: [
       "My bath had just finished running when the end began.",
       "I'd run out of Epsom salt and wanted to put something in the water."
@@ -46,6 +49,7 @@ const STORY = {
   // Both choices rejoin here. Each reader sees only the paragraph for what
   // they chose; everything added after those two is shared by everyone.
   main: {
+    count: "2 Dennis meows",
     text: [
       { when: { bathwater: "Chamomile" }, text: "I put tea bags in the water because I might need the milk for cereal. Plus I wanted to learn what chamomile smelled like. I was getting into making scents." },
       { when: { bathwater: "Milk" }, text: "I poured in the rest of my milk. I'd always wanted to try a milk bath, ever since that scene in Secretary." },
@@ -57,6 +61,7 @@ const STORY = {
   },
 
   heed: {
+    count: "3 Dennis wants out",
     text: [
       "I thought I'd better get out and check, just in case he was warning me. But he just wanted to go outside."
     ],
@@ -72,6 +77,7 @@ const STORY = {
   },
 
   letOut: {
+    count: "4 I hoped he",
     text: [
       "I opened the door and he squeezed through. He darted down the laneway and around the corner. I hoped he"
     ],
@@ -89,6 +95,7 @@ const STORY = {
   // The main branch again. Readers who flicked water arrive here directly,
   // so they see those three paragraphs first; everyone sees the rest.
   soak: {
+    count: "5 After the soak",
     text: [
       { when: { dennis: "Flick water" }, text: "I flicked successively large droplets of water at him until he left." },
       { when: { dennis: "Flick water" }, text: "Sin. He was probably alarmed by the e-candles leaned against the wall, flickering convincingly. Confusing his instincts." },
@@ -105,6 +112,7 @@ const STORY = {
   // The main branch again. Each reader first sees the one paragraph that
   // matches how they finished their bath; everyone sees the rest.
   because: {
+    count: "6 It was the end because",
     text: [
       { when: { soap: "Get out", bathwater: "Milk" }, text: "I got out and washed my face and hair in the sink. I'd drink this water in case of udder catastrophe." },
       { when: { soap: "Get out", bathwater: "Chamomile" }, text: "I got out and washed my face and hair in the sink. I'd drink this water in case of emergen-tea." },
@@ -117,6 +125,7 @@ const STORY = {
   },
 
   alarm: {
+    count: "7 The alarm",
     text: [
       "A car alarm went off, which I thought was silly because who would be stealing a car right now? Then I realized it was a different kind of alarm, not to be confused with an air raid siren, but not unlike one either."
     ],
@@ -126,6 +135,7 @@ const STORY = {
   },
 
   writingGroup: {
+    count: "8 Writing group",
     text: [
       "I thought about messaging my writing group, whom I'd been planning to survive with. But they probably weren't the safest company, if my own collapse was any indication."
     ],
@@ -135,6 +145,7 @@ const STORY = {
   },
 
   betterNot: {
+    count: "9 Better not",
     text: ["Better not."],
     choices: "[They didn't even say goodbye] or [They didn't believe I was really gone]",
     remember: "goodbye",
@@ -145,6 +156,7 @@ const STORY = {
   },
 
   kitchen: {
+    count: "10 The difference between",
     text: [
       "I went to the kitchen, where my smoothie sat in its Bullet, already blended. I must have known. All these little things I'd been doing. The perfect timing.",
       "The day before, I was about to order three flats of water off Amazon but balked at the shipping. I thought what I was really balking at was the idea of living in a world where ordering those flats could mean the difference between"
@@ -155,6 +167,7 @@ const STORY = {
   },
 
   street: {
+    count: "11 At least I am",
     text: [
       "I saw it then, when I looked outside and all the cars were stopped in the street, and all the people were out of them, not knowing where to look.",
       "Well, if the end is here, at least I am"
@@ -218,6 +231,11 @@ const EFFECTS = {
   "clean": { "Hygiene": 5, "Morale": 5, "Dignity": 10, "Denial": 5 },
   "ready": { "Morale": 5, "Dignity": 5, "Denial": -5, "Unfinished business": -15 }
 };
+
+/* Readers and choices are counted, anonymously, at
+   https://readjesswrite.goatcounter.com  Only the live page is counted. */
+const COUNTER = "https://readjesswrite.goatcounter.com/count";
+const LIVE_SITE = "readjesswrite.github.io";
 
 /* The recording is free to use on two conditions: this credit stays, and the
    page is not used to make money. The recording must also stay unaltered. */
@@ -466,6 +484,30 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
     return list;
   }
 
+  /* ---- Counting: sent one at a time, because the counter refuses bursts ---- */
+  const waiting = [];
+  let sending = false;
+
+  function count(name, title, isEvent = true) {
+    if (location.hostname !== LIVE_SITE) return;
+    waiting.push(new URLSearchParams({ p: name, t: title, e: isEvent, rnd: Math.random().toString(36).slice(2) }));
+    if (!sending) sendNext();
+  }
+  function sendNext() {
+    const next = waiting.shift();
+    sending = Boolean(next);
+    if (!next) return;
+    new Image().src = COUNTER + "?" + next;
+    setTimeout(sendNext, 400);
+  }
+  function countChoice(scene, label) {
+    if (scene.count) count(scene.count + ": " + label, label);
+    if (!STORY[scene.next?.[label]]?.ending) return;
+    count("Finished the story", "Finished the story");
+    const route = path.filter(step => step !== "Get back in the tub").join(" > ");
+    count("Route: " + route, "Route");
+  }
+
   function showScene(name) {
     const scene = STORY[name];
     const section = document.createElement("section");
@@ -505,6 +547,7 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
         button.addEventListener("click", () => {
           if (button.getAttribute("aria-disabled") === "true") return;
           const next = choose(scene, section, piece);
+          countChoice(scene, piece);
           save();
           setMood();
           if (next === section) {
@@ -580,6 +623,7 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
   });
 
   begin(load());
+  count("/", "Opened the story", false);
 })();
 </script>
 </body>
