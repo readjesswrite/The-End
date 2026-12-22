@@ -43,7 +43,7 @@ const STORY = {
   // they chose; everything added after those two is shared by everyone.
   main: {
     text: [
-      { when: { bathwater: "Chamomile" }, text: "I put tea bags in the water because I might need the milk for cereal. Plus I wanted to learn what chamomile smells like. I was getting into making scents." },
+      { when: { bathwater: "Chamomile" }, text: "I put tea bags in the water because I might need the milk for cereal. Plus I wanted to learn what chamomile smelled like. I was getting into making scents." },
       { when: { bathwater: "Milk" }, text: "I poured in the rest of my milk. I'd always wanted to try a milk bath, ever since that scene in Secretary." },
       "Dennis approached, putting his front paws up on the tub, and started meowing at me. And meowing, and meowing, and meowing."
     ],
@@ -62,7 +62,7 @@ const STORY = {
   },
 
   keepIn: {
-    text: ["Not now, Dennis. I have a bad feeling."],
+    text: ["Not now, Dennis. I had a bad feeling."],
     choices: "[get back in the tub]",
     next: { "get back in the tub": "soak" }
   },
@@ -88,7 +88,7 @@ const STORY = {
     text: [
       { when: { dennis: "flick water" }, text: "I flicked successively large droplets of water at him until he left." },
       { when: { dennis: "flick water" }, text: "Sin. He was probably alarmed by the e-candles leaned against the wall, flickering convincingly. Confusing his instincts." },
-      { when: { dennis: "flick water" }, text: "That's it. No more laser pointers if there's nothing to catch; no more fake fire if nothing is burned. It's the least I can do." },
+      { when: { dennis: "flick water" }, text: "That was it. No more laser pointers if there was nothing to catch; no more fake fire if nothing was burned. It was the least I could do." },
       "I topped off the bath with what was left of my hot water. It felt amazing. Why didn't I take a bath every night?",
       "When I was done soaking, I debated whether I should wash with soap, in case I needed to use this bathwater for drinking."
     ],
@@ -101,8 +101,8 @@ const STORY = {
   // matches how they finished their bath; everyone sees the rest.
   because: {
     text: [
-      { when: { soap: "get out", bathwater: "Milk" }, text: "I got out and washed my face and hair in the sink. I'll drink this water in case of udder catastrophe." },
-      { when: { soap: "get out", bathwater: "Chamomile" }, text: "I got out and washed my face and hair in the sink. I'll drink this water in case of emergen-tea." },
+      { when: { soap: "get out", bathwater: "Milk" }, text: "I got out and washed my face and hair in the sink. I'd drink this water in case of udder catastrophe." },
+      { when: { soap: "get out", bathwater: "Chamomile" }, text: "I got out and washed my face and hair in the sink. I'd drink this water in case of emergen-tea." },
       { when: { soap: "wash with soap" }, text: "I lathered myself generously and shampooed my hair twice. I drained the tub and rinsed myself off with the shower. The water was cold." },
       "I knew it was the end because"
     ],
@@ -130,7 +130,13 @@ const STORY = {
   },
 
   betterNot: {
-    text: ["Better not. They didn't even say goodbye."]
+    text: [],
+    choices: "[Better not. They didn't even say goodbye.] [Better not. They didn't believe I was really gone.]",
+    remember: "goodbye",
+    next: {
+      "Better not. They didn't even say goodbye.": "",
+      "Better not. They didn't believe I was really gone.": ""
+    }
   }
 
 };
