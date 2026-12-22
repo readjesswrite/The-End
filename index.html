@@ -46,7 +46,24 @@ const STORY = {
     ],
     choices: "[flick water] or [heed]",
     remember: "dennis",
-    next: { "flick water": "", "heed": "" }
+    next: { "flick water": "flick", "heed": "heed" }
+  },
+
+  flick: {
+    text: [
+      "I flicked successively large droplets of water at him until he left.",
+      "Sin. He was probably alarmed by the e-candles leaned against the wall, flickering convincingly. Confusing his instincts.",
+      "That's it. No more laser pointers if there's nothing to catch; no more fake fire if nothing is burned. It's the least I can do."
+    ]
+  },
+
+  heed: {
+    text: [
+      "I thought I'd better get out and check, just in case he's warning me. But he just wants to go outside."
+    ],
+    choices: "[let him out] OR [keep him in]",
+    remember: "door",
+    next: { "let him out": "", "keep him in": "" }
   }
 
 };
