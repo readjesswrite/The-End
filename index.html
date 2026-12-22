@@ -22,6 +22,8 @@
        { when: { bathwater: "Milk" }, text: "A paragraph." }
    and only readers who chose Milk will see it.
 
+   "ending" shows its words large, on their own, to close the story.
+
    "refuse" is for a choice that goes nowhere: clicking it shows the words
    you give, and the reader has to pick something else.
    ====================================================================== */
@@ -134,9 +136,34 @@ const STORY = {
     choices: "[Better not. They didn't even say goodbye.] [Better not. They didn't believe I was really gone.]",
     remember: "goodbye",
     next: {
-      "Better not. They didn't even say goodbye.": "",
-      "Better not. They didn't believe I was really gone.": ""
+      "Better not. They didn't even say goodbye.": "kitchen",
+      "Better not. They didn't believe I was really gone.": "kitchen"
     }
+  },
+
+  kitchen: {
+    text: [
+      "I went to the kitchen, where my smoothie sat in its Bullet, already blended. I must have known. All these little things I'd been doing. The perfect timing.",
+      "The day before, I was about to order three flats of water off Amazon but balked at the shipping. I think what I was really balking at was the idea of living in a world where ordering those flats could mean the difference between"
+    ],
+    choices: "[living] and [dying]",
+    remember: "difference",
+    next: { "living": "street", "dying": "street" }
+  },
+
+  street: {
+    text: [
+      "I saw it then, when I looked outside and all the cars were stopped in the street, and all the people were out of them, not knowing where to look.",
+      "Well, if the end is here, at least I am"
+    ],
+    choices: "[clean] or [ready]",
+    remember: "atLeast",
+    next: { "clean": "theEnd", "ready": "theEnd" }
+  },
+
+  theEnd: {
+    text: [],
+    ending: "The End"
   }
 
 };
@@ -210,7 +237,7 @@ header, main, footer {
   padding: 0 1.5rem;
 }
 header { padding-top: clamp(3rem, 12vh, 7rem); }
-h1 {
+h1, .ending {
   margin: 0 0 clamp(2rem, 6vh, 3.5rem);
   font-size: clamp(3.25rem, 13vw, 5.5rem);
   font-weight: 400;
@@ -221,6 +248,7 @@ main { flex: 1; }
 section { outline: none; }
 section + section { margin-top: 3.5rem; }
 p { margin: 0 0 1.4em; overflow-wrap: break-word; text-wrap: pretty; }
+.ending { margin: 0; padding: 36vh 0; }
 .choices { margin: 2.25rem 0 0; font-size: min(2rem, 8.4vw); line-height: 2; }
 .choices:first-child { margin-top: 0; }
 .refusal { display: block; margin-bottom: .5rem; font-size: 1.65rem; line-height: 1.55; }
@@ -282,7 +310,8 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
     for (const key of Object.keys(root.dataset)) delete root.dataset[key];
     Object.assign(root.dataset, memory);
     root.classList.toggle("stirred", path.length > 0);
-    root.style.setProperty("--level", Math.min(20 + path.length * 14, 80) + "vh");
+    const level = storyEl.querySelector(".ending") ? 100 : Math.min(20 + path.length * 14, 80);
+    root.style.setProperty("--level", level + "vh");
   }
 
   function showScene(name) {
@@ -295,6 +324,13 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
       if (!Object.keys(when).every(key => memory[key] === when[key])) continue;
       const p = document.createElement("p");
       p.textContent = part.text ?? part;
+      section.append(p);
+    }
+
+    if (scene.ending) {
+      const p = document.createElement("p");
+      p.className = "ending";
+      p.textContent = scene.ending;
       section.append(p);
     }
 
