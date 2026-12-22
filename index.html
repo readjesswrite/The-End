@@ -55,7 +55,13 @@ const STORY = {
     ],
     choices: "[let him out] OR [keep him in]",
     remember: "door",
-    next: { "let him out": "letOut", "keep him in": "" }
+    next: { "let him out": "letOut", "keep him in": "keepIn" }
+  },
+
+  keepIn: {
+    text: ["Not now, Dennis. I have a bad feeling."],
+    choices: "[get back in the tub]",
+    next: { "get back in the tub": "soak" }
   },
 
   letOut: {
@@ -85,7 +91,30 @@ const STORY = {
     ],
     choices: "[get out] [wash with soap]",
     remember: "soap",
-    next: { "get out": "", "wash with soap": "" }
+    next: { "get out": "alarm", "wash with soap": "washed" }
+  },
+
+  washed: {
+    text: [
+      "I lathered myself generously and shampooed my hair twice. I drained the tub and rinsed myself off with the shower. The water was cold.",
+      "I knew it was the end because"
+    ],
+    choices: "[it was a beautiful day] OR [we weren't prepared]",
+    remember: "because",
+    next: { "it was a beautiful day": "alarm", "we weren't prepared": "alarm" }
+  },
+
+  // The main branch again. Readers who got out arrive here directly, so
+  // they first see the paragraph that matches what they put in the bath.
+  alarm: {
+    text: [
+      { when: { soap: "get out", bathwater: "Milk" }, text: "I got out and washed my face and hair in the sink. I'll drink this water in case of udder catastrophe." },
+      { when: { soap: "get out", bathwater: "Chamomile" }, text: "I got out and washed my face and hair in the sink. I'll drink this water in case of emergen-tea." },
+      "A car alarm went off, which I thought was silly because who would be stealing a car right now? Then I realized it was a different kind of alarm, not to be confused with an air raid siren, but not unlike one either."
+    ],
+    choices: "[wee-oo wee-oo wee-oo] or [WooooooooOOOOoooo]",
+    remember: "alarm",
+    next: { "wee-oo wee-oo wee-oo": "", "WooooooooOOOOoooo": "" }
   }
 
 };
@@ -170,7 +199,7 @@ main { flex: 1; }
 section { outline: none; }
 section + section { margin-top: 3.5rem; }
 p { margin: 0 0 1.4em; overflow-wrap: break-word; text-wrap: pretty; }
-.choices { margin: 2.25rem 0 0; font-size: 2rem; line-height: 2; }
+.choices { margin: 2.25rem 0 0; font-size: min(2rem, 8.4vw); line-height: 2; }
 .choices:first-child { margin-top: 0; }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -178,6 +207,9 @@ button:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
 .choice {
   min-height: 3rem;
   padding: 0 .12em;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
   line-height: 1.5;
   color: var(--lamp);
   text-decoration: underline;
