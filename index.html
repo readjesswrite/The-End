@@ -51,7 +51,7 @@ const STORY = {
 
   heed: {
     text: [
-      "I thought I'd better get out and check, just in case he's warning me. But he just wants to go outside."
+      "I thought I'd better get out and check, just in case he was warning me. But he just wanted to go outside."
     ],
     choices: "[let him out] OR [keep him in]",
     remember: "door",
@@ -60,11 +60,11 @@ const STORY = {
 
   letOut: {
     text: [
-      "I open the door and he squeezes through. He darts down the laneway and around the corner. I hope he"
+      "I opened the door and he squeezed through. He darted down the laneway and around the corner. I hoped he"
     ],
-    choices: "[has fun] Or [stays safe]",
+    choices: "[had fun] Or [stayed safe]",
     remember: "hope",
-    next: { "has fun": "backToTub", "stays safe": "backToTub" }
+    next: { "had fun": "backToTub", "stayed safe": "backToTub" }
   },
 
   backToTub: {
@@ -81,7 +81,7 @@ const STORY = {
       { when: { dennis: "flick water" }, text: "Sin. He was probably alarmed by the e-candles leaned against the wall, flickering convincingly. Confusing his instincts." },
       { when: { dennis: "flick water" }, text: "That's it. No more laser pointers if there's nothing to catch; no more fake fire if nothing is burned. It's the least I can do." },
       "I topped off the bath with what was left of my hot water. It felt amazing. Why didn't I take a bath every night?",
-      "When I was done soaking, I debate whether I should wash with soap, in case I needed to use this bathwater for drinking."
+      "When I was done soaking, I debated whether I should wash with soap, in case I needed to use this bathwater for drinking."
     ],
     choices: "[get out] [wash with soap]",
     remember: "soap",
