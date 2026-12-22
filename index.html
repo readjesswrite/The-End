@@ -33,7 +33,16 @@ const STORY = {
     ],
     choices: "[Chamomile] or [Milk]?",
     remember: "bathwater",
-    next: { "Chamomile": "", "Milk": "" }
+    next: { "Chamomile": "main", "Milk": "main" }
+  },
+
+  // Both choices rejoin here. Each reader sees only the paragraph for what
+  // they chose; everything added after those two is shared by everyone.
+  main: {
+    text: [
+      { when: { bathwater: "Chamomile" }, text: "I put tea bags in the water because I might need the milk for cereal. Plus I wanted to learn what chamomile smells like. I was getting into making scents." },
+      { when: { bathwater: "Milk" }, text: "I poured in the rest of my milk. I'd always wanted to try a milk bath, ever since that scene in Secretary." }
+    ]
   }
 
 };
