@@ -234,7 +234,7 @@ const EFFECTS = {
   --bone: #e9e4d6;
   --dim: #b0b6ae;
   --lamp: #d9b974;
-  --water: #1c302d;
+  --water: #29504a;
   --stir: transparent;
 }
 [data-bathwater="Chamomile"] { --stir: #6d5520; }
@@ -252,34 +252,34 @@ body {
   font: 1.65rem/1.55 "EB Garamond", Garamond, Georgia, serif;
 }
 
-/* The bath: it rises a little with every choice the reader makes. */
+/* The bath: almost full when the story opens, creeping up with every choice.
+   The script sets how far down the screen its surface sits. */
 .water {
   position: fixed;
-  inset: auto 0 0;
+  inset: 0;
   z-index: -1;
-  height: 100vh;
   overflow: hidden;
-  background: linear-gradient(var(--water), var(--night) 85%);
-  border-top: 1px solid #4a625c;
-  transform: translateY(calc(100% - var(--level, 20vh)));
-  transition: transform 5s cubic-bezier(.3, 0, .2, 1);
+  background: linear-gradient(var(--water), #14302c);
+  border-top: 2px solid #86a59c;
+  transform: translateY(16%);
+  transition: transform 4s cubic-bezier(.3, 0, .2, 1);
 }
 /* Starts sinking the moment the choice is clicked. */
-.drained .water { transition: transform 9s cubic-bezier(.3, .3, .6, 1); }
+.drained .water { transition: transform 8s cubic-bezier(.3, .3, .7, 1); }
 .water::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: 0;
-  width: max(130vw, 50rem);
-  height: 80vh;
+  top: 40%;
+  width: max(170vw, 70rem);
+  height: 150vh;
   background: radial-gradient(closest-side, var(--stir), transparent);
   transform: translate(-50%, -50%) scale(.1);
   opacity: 0;
 }
 .stirred .water::before {
   transform: translate(-50%, -50%);
-  opacity: .75;
+  opacity: .8;
   transition: transform 6s cubic-bezier(.1, .6, .3, 1), opacity 3s;
 }
 
@@ -343,6 +343,8 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
 @keyframes arrive { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation: none !important; transition: none !important; }
+  /* The bath fades away instead of moving. */
+  .drained .water { transform: translateY(10%) !important; opacity: 0; transition: opacity 4s !important; }
 }
 </style>
 </head>
@@ -375,10 +377,10 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
     Object.assign(root.dataset, memory);
     root.classList.toggle("stirred", path.length > 0);
     root.classList.toggle("tallied", Boolean(storyEl.querySelector(".totals")));
-    const rising = storyEl.querySelector(".ending") ? 100 : Math.min(20 + path.length * 14, 80);
-    const level = drained ? 0 : rising;
+    // How far down the screen the surface sits: 0 is brim-full, 100 is empty.
+    const surface = storyEl.querySelector(".ending") ? 0 : Math.max(16 - path.length, 4);
+    document.querySelector(".water").style.transform = `translateY(${drained ? 100 : surface}%)`;
     root.classList.toggle("drained", drained);
-    root.style.setProperty("--level", level + "vh");
   }
 
   function totals() {
