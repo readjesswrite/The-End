@@ -95,7 +95,7 @@ const STORY = {
       "I topped off the bath with what was left of my hot water. It felt amazing. Why didn't I take a bath every night?",
       "When I was done soaking, I debated whether I should wash with soap, in case I needed to use this bathwater for drinking."
     ],
-    choices: "[Get out.] [Wash with soap.]",
+    choices: "[Get out.] or [Wash with soap.]",
     remember: "soap",
     next: { "Get out.": "because", "Wash with soap.": "because" }
   },
@@ -127,18 +127,18 @@ const STORY = {
     text: [
       "I thought about messaging my writing group, whom I'd been planning to survive with. But they probably weren't the safest company, if my own collapse was any indication."
     ],
-    choices: "[Message them.] [Don't.]",
+    choices: "[Message them.] or [Don't.]",
     refuse: { "Message them.": "[this is not an option]" },
     next: { "Don't.": "betterNot" }
   },
 
   betterNot: {
-    text: [],
-    choices: "[Better not. They didn't even say goodbye.] [Better not. They didn't believe I was really gone.]",
+    text: ["Better not."],
+    choices: "[They didn't even say goodbye.] or [They didn't believe I was really gone.]",
     remember: "goodbye",
     next: {
-      "Better not. They didn't even say goodbye.": "kitchen",
-      "Better not. They didn't believe I was really gone.": "kitchen"
+      "They didn't even say goodbye.": "kitchen",
+      "They didn't believe I was really gone.": "kitchen"
     }
   },
 
@@ -207,8 +207,8 @@ const EFFECTS = {
   "WooooooooOOOOoooo.": { "Morale": -5, "Denial": -5 },
 
   "Message them.": { "Morale": -10, "Dignity": -15, "Denial": 5, "Unfinished business": 10 },
-  "Better not. They didn't even say goodbye.": { "Morale": -10, "Dignity": -5, "Denial": -5, "Unfinished business": 15 },
-  "Better not. They didn't believe I was really gone.": { "Morale": -5, "Denial": 10, "Unfinished business": 10 },
+  "They didn't even say goodbye.": { "Morale": -10, "Dignity": -5, "Denial": -5, "Unfinished business": 15 },
+  "They didn't believe I was really gone.": { "Morale": -5, "Denial": 10, "Unfinished business": 10 },
 
   "Living.": { "Morale": 10, "Denial": 5, "Unfinished business": 5 },
   "Dying.": { "Morale": -10, "Denial": -5, "Unfinished business": -5 },
