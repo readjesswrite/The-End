@@ -485,11 +485,28 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
   }
 
   /* ---- Counting: sent one at a time, because the counter refuses bursts ---- */
+  // The author's own devices aren't counted. Opening the page once with
+  // #not-me on the end of its address sets that; #count-me undoes it.
+  const AUTHOR_KEY = "the-end:author";
+  const RESTARTS_KEY = "the-end:restarts";
+  const stored = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const store = (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } };
+
+  function checkAuthor() {
+    const wish = { "#not-me": "yes", "#count-me": "no" }[location.hash];
+    if (!wish) return;
+    const saved = store(AUTHOR_KEY, wish);
+    history.replaceState(null, "", location.pathname + location.search);
+    alert(!saved ? "This browser wouldn't save the setting, so visits from it may be counted."
+      : wish === "yes" ? "Got it. Visits from this browser won't be counted."
+      : "Got it. Visits from this browser will be counted again.");
+  }
+
   const waiting = [];
   let sending = false;
 
   function count(name, title, isEvent = true) {
-    if (location.hostname !== LIVE_SITE) return;
+    if (location.hostname !== LIVE_SITE || stored(AUTHOR_KEY) === "yes") return;
     waiting.push(new URLSearchParams({ p: name, t: title, e: isEvent, rnd: Math.random().toString(36).slice(2) }));
     if (!sending) sendNext();
   }
@@ -499,6 +516,14 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
     if (!next) return;
     new Image().src = COUNTER + "?" + next;
     setTimeout(sendNext, 400);
+  }
+  // Each reader's 1st, 2nd, 3rd... time gets its own line, so the first line is
+  // how many people started over and all the lines together are how many times.
+  function countRestart() {
+    if (!path.length) return; // nothing to start over from
+    const times = (Number(stored(RESTARTS_KEY)) || 0) + 1;
+    store(RESTARTS_KEY, times);
+    count("Started over: time " + times, "Started over");
   }
   function countChoice(scene, label) {
     if (scene.count) count(scene.count + ": " + label, label);
@@ -617,12 +642,15 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
   }
 
   document.getElementById("restart").addEventListener("click", () => {
+    countRestart();
     begin([]);
     scrollTo(0, 0);
     storyEl.firstElementChild.focus({ preventScroll: true });
   });
 
   begin(load());
+  checkAuthor();
+  addEventListener("hashchange", checkAuthor);
   count("/", "Opened the story", false);
 })();
 </script>
