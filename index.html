@@ -19,10 +19,11 @@
 
    "remember" is the name this answer is saved under. Any later paragraph
    can depend on it. Instead of "A paragraph.", write:
-       { when: { bathwater: "Milk." }, text: "A paragraph." }
+       { when: { bathwater: "Milk" }, text: "A paragraph." }
    and only readers who chose Milk will see it.
 
    "ending" shows its choice large, on its own, to close the story.
+   "drain" names the choice that empties the bathwater from the screen.
    "totals" shows the percentages, worked out from the two lists below.
 
    "refuse" is for a choice that goes nowhere: clicking it shows the words
@@ -37,108 +38,109 @@ const STORY = {
       "My bath had just finished running when the end began.",
       "I'd run out of Epsom salt and wanted to put something in the water."
     ],
-    choices: "[Chamomile.] or [Milk.]",
+    choices: "[Chamomile] or [Milk]",
     remember: "bathwater",
-    next: { "Chamomile.": "main", "Milk.": "main" }
+    next: { "Chamomile": "main", "Milk": "main" }
   },
 
   // Both choices rejoin here. Each reader sees only the paragraph for what
   // they chose; everything added after those two is shared by everyone.
   main: {
     text: [
-      { when: { bathwater: "Chamomile." }, text: "I put tea bags in the water because I might need the milk for cereal. Plus I wanted to learn what chamomile smelled like. I was getting into making scents." },
-      { when: { bathwater: "Milk." }, text: "I poured in the rest of my milk. I'd always wanted to try a milk bath, ever since that scene in Secretary." },
+      { when: { bathwater: "Chamomile" }, text: "I put tea bags in the water because I might need the milk for cereal. Plus I wanted to learn what chamomile smelled like. I was getting into making scents." },
+      { when: { bathwater: "Milk" }, text: "I poured in the rest of my milk. I'd always wanted to try a milk bath, ever since that scene in Secretary." },
       "Dennis approached, putting his front paws up on the tub, and started meowing at me. And meowing, and meowing, and meowing."
     ],
-    choices: "[Flick water.] or [Heed.]",
+    choices: "[Flick water] or [Heed]",
     remember: "dennis",
-    next: { "Flick water.": "soak", "Heed.": "heed" }
+    next: { "Flick water": "soak", "Heed": "heed" }
   },
 
   heed: {
     text: [
       "I thought I'd better get out and check, just in case he was warning me. But he just wanted to go outside."
     ],
-    choices: "[Let him out.] or [Keep him in.]",
+    choices: "[Let him out] or [Keep him in]",
     remember: "door",
-    next: { "Let him out.": "letOut", "Keep him in.": "keepIn" }
+    next: { "Let him out": "letOut", "Keep him in": "keepIn" }
   },
 
   keepIn: {
     text: ["Not now, Dennis. I had a bad feeling."],
-    choices: "[Get back in the tub.]",
-    next: { "Get back in the tub.": "soak" }
+    choices: "[Get back in the tub]",
+    next: { "Get back in the tub": "soak" }
   },
 
   letOut: {
     text: [
       "I opened the door and he squeezed through. He darted down the laneway and around the corner. I hoped he"
     ],
-    choices: "[Had fun.] or [Stayed safe.]",
+    choices: "[had fun] or [stayed safe]",
     remember: "hope",
-    next: { "Had fun.": "backToTub", "Stayed safe.": "backToTub" }
+    next: { "had fun": "backToTub", "stayed safe": "backToTub" }
   },
 
   backToTub: {
     text: [],
-    choices: "[Get back in the tub.]",
-    next: { "Get back in the tub.": "soak" }
+    choices: "[Get back in the tub]",
+    next: { "Get back in the tub": "soak" }
   },
 
   // The main branch again. Readers who flicked water arrive here directly,
   // so they see those three paragraphs first; everyone sees the rest.
   soak: {
     text: [
-      { when: { dennis: "Flick water." }, text: "I flicked successively large droplets of water at him until he left." },
-      { when: { dennis: "Flick water." }, text: "Sin. He was probably alarmed by the e-candles leaned against the wall, flickering convincingly. Confusing his instincts." },
-      { when: { dennis: "Flick water." }, text: "That was it. No more laser pointers if there was nothing to catch; no more fake fire if nothing was burned. It was the least I could do." },
+      { when: { dennis: "Flick water" }, text: "I flicked successively large droplets of water at him until he left." },
+      { when: { dennis: "Flick water" }, text: "Sin. He was probably alarmed by the e-candles leaned against the wall, flickering convincingly. Confusing his instincts." },
+      { when: { dennis: "Flick water" }, text: "That was it. No more laser pointers if there was nothing to catch; no more fake fire if nothing was burned. It was the least I could do." },
       "I topped off the bath with what was left of my hot water. It felt amazing. Why didn't I take a bath every night?",
       "When I was done soaking, I debated whether I should wash with soap, in case I needed to use this bathwater for drinking."
     ],
-    choices: "[Get out.] or [Wash with soap.]",
+    choices: "[Get out] or [Wash with soap]",
     remember: "soap",
-    next: { "Get out.": "because", "Wash with soap.": "because" }
+    drain: "Wash with soap",
+    next: { "Get out": "because", "Wash with soap": "because" }
   },
 
   // The main branch again. Each reader first sees the one paragraph that
   // matches how they finished their bath; everyone sees the rest.
   because: {
     text: [
-      { when: { soap: "Get out.", bathwater: "Milk." }, text: "I got out and washed my face and hair in the sink. I'd drink this water in case of udder catastrophe." },
-      { when: { soap: "Get out.", bathwater: "Chamomile." }, text: "I got out and washed my face and hair in the sink. I'd drink this water in case of emergen-tea." },
-      { when: { soap: "Wash with soap." }, text: "I lathered myself generously and shampooed my hair twice. I drained the tub and rinsed myself off with the shower. The water was cold." },
+      { when: { soap: "Get out", bathwater: "Milk" }, text: "I got out and washed my face and hair in the sink. I'd drink this water in case of udder catastrophe." },
+      { when: { soap: "Get out", bathwater: "Chamomile" }, text: "I got out and washed my face and hair in the sink. I'd drink this water in case of emergen-tea." },
+      { when: { soap: "Wash with soap" }, text: "I lathered myself generously and shampooed my hair twice. I drained the tub and rinsed myself off with the shower. The water was cold." },
       "I knew it was the end because"
     ],
-    choices: "[It was a beautiful day.] or [We weren't prepared.]",
+    choices: "[it was a beautiful day] or [we weren't prepared]",
     remember: "because",
-    next: { "It was a beautiful day.": "alarm", "We weren't prepared.": "alarm" }
+    next: { "it was a beautiful day": "alarm", "we weren't prepared": "alarm" }
   },
 
   alarm: {
     text: [
       "A car alarm went off, which I thought was silly because who would be stealing a car right now? Then I realized it was a different kind of alarm, not to be confused with an air raid siren, but not unlike one either."
     ],
-    choices: "[Wee-oo wee-oo wee-oo.] or [WooooooooOOOOoooo.]",
+    choices: "[Wee-oo wee-oo wee-oo] or [WooooooooOOOOoooo]",
     remember: "alarm",
-    next: { "Wee-oo wee-oo wee-oo.": "writingGroup", "WooooooooOOOOoooo.": "writingGroup" }
+    next: { "Wee-oo wee-oo wee-oo": "writingGroup", "WooooooooOOOOoooo": "writingGroup" }
   },
 
   writingGroup: {
     text: [
       "I thought about messaging my writing group, whom I'd been planning to survive with. But they probably weren't the safest company, if my own collapse was any indication."
     ],
-    choices: "[Message them.] or [Don't.]",
-    refuse: { "Message them.": "[this is not an option]" },
-    next: { "Don't.": "betterNot" }
+    choices: "[Message them] or [Don't]",
+    refuse: { "Message them": "[this is not an option]" },
+    next: { "Don't": "betterNot" }
   },
 
   betterNot: {
     text: ["Better not."],
-    choices: "[They didn't even say goodbye.] or [They didn't believe I was really gone.]",
+    choices: "[They didn't even say goodbye] or [They didn't believe I was really gone]",
     remember: "goodbye",
     next: {
-      "They didn't even say goodbye.": "kitchen",
-      "They didn't believe I was really gone.": "kitchen"
+      "They didn't even say goodbye": "kitchen",
+      "They didn't believe I was really gone": "kitchen"
     }
   },
 
@@ -147,9 +149,9 @@ const STORY = {
       "I went to the kitchen, where my smoothie sat in its Bullet, already blended. I must have known. All these little things I'd been doing. The perfect timing.",
       "The day before, I was about to order three flats of water off Amazon but balked at the shipping. I thought what I was really balking at was the idea of living in a world where ordering those flats could mean the difference between"
     ],
-    choices: "[Living.] and [Dying.]",
+    choices: "[living] and [dying]",
     remember: "difference",
-    next: { "Living.": "street", "Dying.": "street" }
+    next: { "living": "street", "dying": "street" }
   },
 
   street: {
@@ -157,9 +159,9 @@ const STORY = {
       "I saw it then, when I looked outside and all the cars were stopped in the street, and all the people were out of them, not knowing where to look.",
       "Well, if the end is here, at least I am"
     ],
-    choices: "[Clean.] or [Ready.]",
+    choices: "[clean] or [ready]",
     remember: "atLeast",
-    next: { "Clean.": "theEnd", "Ready.": "theEnd" }
+    next: { "clean": "theEnd", "ready": "theEnd" }
   },
 
   theEnd: {
@@ -186,35 +188,35 @@ const LEFT = {
 
 /* How much each choice adds or takes away. Totals stay between 0 and 100. */
 const EFFECTS = {
-  "Chamomile.": { "Drinking water": 10, "Hygiene": 5, "Morale": 5, "Dignity": 5, "Unfinished business": -5 },
-  "Milk.": { "Drinking water": -10, "Hygiene": -10, "Morale": 10, "Dignity": -10, "Unfinished business": -10 },
+  "Chamomile": { "Drinking water": 10, "Hygiene": 5, "Morale": 5, "Dignity": 5, "Unfinished business": -5 },
+  "Milk": { "Drinking water": -10, "Hygiene": -10, "Morale": 10, "Dignity": -10, "Unfinished business": -10 },
 
-  "Flick water.": { "Drinking water": -5, "Hot water": -2, "Morale": -10, "Dignity": -15, "Denial": 10, "Unfinished business": 5 },
-  "Heed.": { "Hot water": 4, "Morale": 5, "Dignity": 5, "Denial": -5 },
+  "Flick water": { "Drinking water": -5, "Hot water": -2, "Morale": -10, "Dignity": -15, "Denial": 10, "Unfinished business": 5 },
+  "Heed": { "Hot water": 4, "Morale": 5, "Dignity": 5, "Denial": -5 },
 
-  "Let him out.": { "Dignity": -5, "Denial": 5 },
-  "Keep him in.": { "Morale": -5, "Denial": -5, "Unfinished business": -5 },
-  "Had fun.": { "Morale": 10, "Denial": 10 },
-  "Stayed safe.": { "Morale": -5, "Denial": -5, "Unfinished business": 5 },
+  "Let him out": { "Dignity": -5, "Denial": 5 },
+  "Keep him in": { "Morale": -5, "Denial": -5, "Unfinished business": -5 },
+  "had fun": { "Morale": 10, "Denial": 10 },
+  "stayed safe": { "Morale": -5, "Denial": -5, "Unfinished business": 5 },
 
-  "Get out.": { "Drinking water": 30, "Hot water": 6, "Hygiene": -10, "Dignity": -10 },
-  "Wash with soap.": { "Drinking water": -30, "Hot water": -10, "Hygiene": 30, "Dignity": 15 },
+  "Get out": { "Drinking water": 30, "Hot water": 6, "Hygiene": -10, "Dignity": -10 },
+  "Wash with soap": { "Drinking water": -30, "Hot water": -10, "Hygiene": 30, "Dignity": 15 },
 
-  "It was a beautiful day.": { "Morale": 5, "Denial": 15, "Unfinished business": -5 },
-  "We weren't prepared.": { "Morale": -10, "Denial": -10, "Unfinished business": 5 },
+  "it was a beautiful day": { "Morale": 5, "Denial": 15, "Unfinished business": -5 },
+  "we weren't prepared": { "Morale": -10, "Denial": -10, "Unfinished business": 5 },
 
-  "Wee-oo wee-oo wee-oo.": { "Morale": 5, "Denial": 10 },
-  "WooooooooOOOOoooo.": { "Morale": -5, "Denial": -5 },
+  "Wee-oo wee-oo wee-oo": { "Morale": 5, "Denial": 10 },
+  "WooooooooOOOOoooo": { "Morale": -5, "Denial": -5 },
 
-  "Message them.": { "Morale": -10, "Dignity": -15, "Denial": 5, "Unfinished business": 10 },
-  "They didn't even say goodbye.": { "Morale": -10, "Dignity": -5, "Denial": -5, "Unfinished business": 15 },
-  "They didn't believe I was really gone.": { "Morale": -5, "Denial": 10, "Unfinished business": 10 },
+  "Message them": { "Morale": -10, "Dignity": -15, "Denial": 5, "Unfinished business": 10 },
+  "They didn't even say goodbye": { "Morale": -10, "Dignity": -5, "Denial": -5, "Unfinished business": 15 },
+  "They didn't believe I was really gone": { "Morale": -5, "Denial": 10, "Unfinished business": 10 },
 
-  "Living.": { "Morale": 10, "Denial": 5, "Unfinished business": 5 },
-  "Dying.": { "Morale": -10, "Denial": -5, "Unfinished business": -5 },
+  "living": { "Morale": 10, "Denial": 5, "Unfinished business": 5 },
+  "dying": { "Morale": -10, "Denial": -5, "Unfinished business": -5 },
 
-  "Clean.": { "Hygiene": 5, "Morale": 5, "Dignity": 10, "Denial": 5 },
-  "Ready.": { "Morale": 5, "Dignity": 5, "Denial": -5, "Unfinished business": -15 }
+  "clean": { "Hygiene": 5, "Morale": 5, "Dignity": 10, "Denial": 5 },
+  "ready": { "Morale": 5, "Dignity": 5, "Denial": -5, "Unfinished business": -15 }
 };
 /* ====================== END OF THE STORY ============================== */
 </script>
@@ -235,8 +237,8 @@ const EFFECTS = {
   --water: #1c302d;
   --stir: transparent;
 }
-[data-bathwater="Chamomile."] { --stir: #6d5520; }
-[data-bathwater="Milk."] { --stir: #4f5a56; }
+[data-bathwater="Chamomile"] { --stir: #6d5520; }
+[data-bathwater="Milk"] { --stir: #4f5a56; }
 
 * { box-sizing: border-box; }
 html { background: var(--night); -webkit-text-size-adjust: 100%; }
@@ -262,6 +264,7 @@ body {
   transform: translateY(calc(100% - var(--level, 20vh)));
   transition: transform 5s cubic-bezier(.3, 0, .2, 1);
 }
+.drained .water { transition: transform 9s cubic-bezier(.45, 0, .6, 1); }
 .water::before {
   content: "";
   position: absolute;
@@ -354,6 +357,7 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
   const root = document.documentElement;
   const storyEl = document.getElementById("story");
   let path = [];      // every choice so far, in order
+  let drained = false; // has the bath been emptied?
   let memory = {};    // the same choices, by their "remember" name
 
   // Saving can be blocked (private browsing); the story still works without it.
@@ -370,7 +374,9 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
     Object.assign(root.dataset, memory);
     root.classList.toggle("stirred", path.length > 0);
     root.classList.toggle("tallied", Boolean(storyEl.querySelector(".totals")));
-    const level = storyEl.querySelector(".ending") ? 100 : Math.min(20 + path.length * 14, 80);
+    const rising = storyEl.querySelector(".ending") ? 100 : Math.min(20 + path.length * 14, 80);
+    const level = drained ? 0 : rising;
+    root.classList.toggle("drained", drained);
     root.style.setProperty("--level", level + "vh");
   }
 
@@ -464,6 +470,7 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
       return section;
     }
     if (scene.remember) memory[scene.remember] = label;
+    if (scene.drain === label) drained = true;
     for (const button of section.querySelectorAll(".choice")) {
       button.setAttribute("aria-disabled", "true");
       button.setAttribute("aria-pressed", String(button.textContent === label));
@@ -475,6 +482,7 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
   function begin(saved) {
     path = [];
     memory = {};
+    drained = false;
     storyEl.replaceChildren();
     let name = FIRST_SCENE;
     let section = showScene(name);
