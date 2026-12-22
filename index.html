@@ -21,6 +21,9 @@
    can depend on it. Instead of "A paragraph.", write:
        { when: { bathwater: "Milk" }, text: "A paragraph." }
    and only readers who chose Milk will see it.
+
+   "refuse" is for a choice that goes nowhere: clicking it shows the words
+   you give, and the reader has to pick something else.
    ====================================================================== */
 const FIRST_SCENE = "bath";
 
@@ -91,12 +94,16 @@ const STORY = {
     ],
     choices: "[get out] [wash with soap]",
     remember: "soap",
-    next: { "get out": "alarm", "wash with soap": "washed" }
+    next: { "get out": "because", "wash with soap": "because" }
   },
 
-  washed: {
+  // The main branch again. Each reader first sees the one paragraph that
+  // matches how they finished their bath; everyone sees the rest.
+  because: {
     text: [
-      "I lathered myself generously and shampooed my hair twice. I drained the tub and rinsed myself off with the shower. The water was cold.",
+      { when: { soap: "get out", bathwater: "Milk" }, text: "I got out and washed my face and hair in the sink. I'll drink this water in case of udder catastrophe." },
+      { when: { soap: "get out", bathwater: "Chamomile" }, text: "I got out and washed my face and hair in the sink. I'll drink this water in case of emergen-tea." },
+      { when: { soap: "wash with soap" }, text: "I lathered myself generously and shampooed my hair twice. I drained the tub and rinsed myself off with the shower. The water was cold." },
       "I knew it was the end because"
     ],
     choices: "[it was a beautiful day] OR [we weren't prepared]",
@@ -104,17 +111,26 @@ const STORY = {
     next: { "it was a beautiful day": "alarm", "we weren't prepared": "alarm" }
   },
 
-  // The main branch again. Readers who got out arrive here directly, so
-  // they first see the paragraph that matches what they put in the bath.
   alarm: {
     text: [
-      { when: { soap: "get out", bathwater: "Milk" }, text: "I got out and washed my face and hair in the sink. I'll drink this water in case of udder catastrophe." },
-      { when: { soap: "get out", bathwater: "Chamomile" }, text: "I got out and washed my face and hair in the sink. I'll drink this water in case of emergen-tea." },
       "A car alarm went off, which I thought was silly because who would be stealing a car right now? Then I realized it was a different kind of alarm, not to be confused with an air raid siren, but not unlike one either."
     ],
     choices: "[wee-oo wee-oo wee-oo] or [WooooooooOOOOoooo]",
     remember: "alarm",
-    next: { "wee-oo wee-oo wee-oo": "", "WooooooooOOOOoooo": "" }
+    next: { "wee-oo wee-oo wee-oo": "writingGroup", "WooooooooOOOOoooo": "writingGroup" }
+  },
+
+  writingGroup: {
+    text: [
+      "I thought about messaging my writing group, whom I'd been planning to survive with. But they probably weren't the safest company, if my own collapse was any indication."
+    ],
+    choices: "[message them] [don't]",
+    refuse: { "message them": "[this is not an option]" },
+    next: { "don't": "betterNot" }
+  },
+
+  betterNot: {
+    text: ["Better not. They didn't even say goodbye."]
   }
 
 };
@@ -201,6 +217,7 @@ section + section { margin-top: 3.5rem; }
 p { margin: 0 0 1.4em; overflow-wrap: break-word; text-wrap: pretty; }
 .choices { margin: 2.25rem 0 0; font-size: min(2rem, 8.4vw); line-height: 2; }
 .choices:first-child { margin-top: 0; }
+.refusal { display: block; margin-bottom: .5rem; font-size: 1.65rem; line-height: 1.55; }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
@@ -293,6 +310,12 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
           const next = choose(scene, section, piece);
           save();
           setMood();
+          if (next === section) {
+            const answer = button.nextElementSibling;
+            answer.classList.add("arriving");
+            answer.scrollIntoView({ block: "nearest" });
+            return;
+          }
           if (next) {
             next.classList.add("arriving");
             next.focus({ preventScroll: true });
@@ -311,8 +334,20 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
   }
 
   // Records a choice and shows the scene it leads to, if that scene exists.
+  // A refused choice stays in the same scene and shows its answer there.
   function choose(scene, section, label) {
     path.push(label);
+    if (scene.refuse?.[label]) {
+      const refused = [...section.querySelectorAll(".choice")].find(b => b.textContent === label);
+      refused.setAttribute("aria-disabled", "true");
+      const answer = document.createElement("span");
+      answer.className = "refusal";
+      answer.setAttribute("role", "status");
+      answer.textContent = scene.refuse[label];
+      if (refused.nextSibling?.nodeName === "BR") refused.nextSibling.remove();
+      refused.after(answer);
+      return section;
+    }
     if (scene.remember) memory[scene.remember] = label;
     for (const button of section.querySelectorAll(".choice")) {
       button.setAttribute("aria-disabled", "true");
@@ -330,9 +365,11 @@ footer { padding-top: 4rem; padding-bottom: 2rem; }
     let section = showScene(name);
     for (const label of saved) {
       const scene = STORY[name];
-      if (!section || !Object.hasOwn(scene.next || {}, label)) break;
+      if (!section) break;
+      const refused = Object.hasOwn(scene.refuse || {}, label);
+      if (!refused && !Object.hasOwn(scene.next || {}, label)) break;
       section = choose(scene, section, label);
-      name = scene.next[label];
+      if (!refused) name = scene.next[label];
     }
     save();
     setMood();
